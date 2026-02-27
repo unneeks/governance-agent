@@ -1,0 +1,14 @@
+# Exclude everything by default, then whitelist what we need
+**/**
+
+# Built extension + webview (required)
+!dist/**
+
+# Native addon — better-sqlite3 is external to esbuild, loaded at runtime
+!node_modules/better-sqlite3/**
+
+# Extension icon for Activity Bar
+!resources/**
+
+# Extension manifest
+!package.json

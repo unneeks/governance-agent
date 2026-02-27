@@ -1,0 +1,112 @@
+{
+  "name": "governance-agent",
+  "displayName": "Governance Agent",
+  "description": "dbt data governance agent powered by GitHub Copilot — analyses changed files, maps columns to Business Terms and DQ Rules, investigates breaches, and raises PRs.",
+  "version": "0.1.0",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": ["Other", "AI"],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "governance-agent",
+          "title": "Governance Agent",
+          "icon": "resources/icon-activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "governance-agent": [
+        {
+          "type": "webview",
+          "id": "governance-agent.dashboard",
+          "name": "Dashboard"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "governance-agent.open",
+        "title": "Governance Agent: Open Dashboard",
+        "icon": "$(shield)"
+      },
+      {
+        "command": "governance-agent.run",
+        "title": "Governance Agent: Analyse Changed Files",
+        "icon": "$(play)"
+      },
+      {
+        "command": "governance-agent.cancel",
+        "title": "Governance Agent: Cancel",
+        "icon": "$(stop-circle)"
+      },
+      {
+        "command": "governance-agent.reset",
+        "title": "Governance Agent: Reset Database",
+        "icon": "$(trash)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "governance-agent.run",
+          "when": "view == governance-agent.dashboard",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Governance Agent",
+      "properties": {
+        "governanceAgent.dbPath": {
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to governance SQLite database. Leave empty to use extension storage."
+        },
+        "governanceAgent.apiBaseUrl": {
+          "type": "string",
+          "default": "",
+          "description": "Base URL for real governance API (TDE, Business Terms, Lineage). Leave empty to use mock."
+        },
+        "governanceAgent.copilotFamily": {
+          "type": "string",
+          "default": "gpt-4o",
+          "description": "GitHub Copilot model family to use (e.g. gpt-4o, gpt-4o-mini)."
+        },
+        "governanceAgent.useMockApi": {
+          "type": "boolean",
+          "default": true,
+          "description": "Use mock API data instead of a real governance API endpoint."
+        },
+        "governanceAgent.dbtProjectRoot": {
+          "type": "string",
+          "default": "",
+          "description": "Path to dbt project root. Leave empty to use workspace root."
+        }
+      }
+    }
+  },
+  "activationEvents": ["onStartupFinished"],
+  "scripts": {
+    "build:webview": "cd webview && npm run build",
+    "build:ext": "node esbuild.mjs",
+    "build:all": "npm run build:webview && npm run build:ext",
+    "watch:ext": "node esbuild.mjs --watch",
+    "rebuild:native": "npx @electron/rebuild -f -w better-sqlite3 --version 39.4.0",
+    "vscode:prepublish": "npm run build:all",
+    "package": "vsce package"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.6.2"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.10",
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.90.0",
+    "esbuild": "^0.21.0",
+    "typescript": "^5.4.0"
+  }
+}
